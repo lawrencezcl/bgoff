@@ -54,6 +54,17 @@
 }
 .cta-box a { font-weight: 700; }
 
+/* ---------- 截图占位（教程页：后续替换为真实 <img> 截图） ---------- */
+.shot-note {
+  border: 1px dashed var(--border-default);
+  border-radius: var(--r-sm);
+  background: var(--bg-surface);
+  color: var(--fg-muted);
+  font-size: 13px;
+  padding: var(--s3) var(--s4);
+  margin: var(--s4) 0;
+}
+
 /* ---------- 对比表格（§2.8） ---------- */
 .table-scroll {
   overflow-x: auto;

@@ -15,7 +15,7 @@
  */
 
 /* 部署新版本时必须递增：v1.0.0 → v1.0.1 …（缓存组换名，自动淘汰旧版） */
-const SHELL_VERSION = 'v1.2.0-m1';
+const SHELL_VERSION = 'v1.2.1-m1';
 const SHELL_CACHE = `bgoff-shell-${SHELL_VERSION}`;
 /** 模型缓存组：同域 vendor 化后，权重文件为 immutable 静态资产；目录内容变化才 bump v{N} */
 const MODELS_CACHE = 'bgoff-models-v3';
@@ -36,6 +36,9 @@ const SHELL_ASSETS = [
   '/batch.html',
   '/remove-bg-alternative.html',
   '/unscreen-alternative.html',
+  '/remove-background-from-photo.html',
+  '/ai-photo-editor.html',
+  '/transparent-background-maker.html',
   '/privacy.html',
   '/404.html',
   '/assets/css/base.css',
