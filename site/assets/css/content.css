@@ -1,0 +1,115 @@
+/* BGOff — content.css: 长文页（alternative / privacy / 404）/ 对比表 / TL;DR / 存储透明表
+   规范来源: docs/UI-DESIGN.md §2.8 (对比表格) / §3.2–3.3 (页面布局) / §6.1 (断点) */
+
+.content h1 { font-size: 30px; line-height: 1.25; }
+.content .meta {
+  color: var(--fg-muted);
+  font-size: 13px;
+  margin-bottom: var(--s8);
+}
+.content p,
+.content li {
+  font-size: 16px;
+  color: var(--fg-body-alt);
+  margin-bottom: 10px;
+}
+.content ul, .content ol { padding-left: 24px; margin-bottom: var(--s4); }
+.content h2 { font-size: 22px; margin: 36px 0 12px; }
+.content h3 { font-size: 18px; margin: 24px 0 8px; color: var(--accent); }
+.content strong { color: var(--fg-default); }
+.content a { color: var(--accent); }
+.content a:hover { color: var(--accent-hover); }
+.content code {
+  font-family: var(--font-mono);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-muted);
+  padding: 2px 6px;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+}
+
+/* ---------- TL;DR 框 / 要点框（§3.2 / §3.3: accent 描边） ---------- */
+.hl-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+  padding: 20px;
+  margin: var(--s6) 0;
+}
+.hl-box ul { list-style: none; padding-left: 0; }
+.hl-box li { margin-bottom: var(--s2); }
+.hl-box li:last-child { margin-bottom: 0; }
+.hl-box .check { color: var(--accent); font-weight: 700; margin-right: var(--s2); }
+
+/* CTA 框（alternative 页 BGOff 小节） */
+.cta-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  margin: var(--s6) 0;
+  font-size: 16px;
+  color: var(--fg-body-alt);
+}
+.cta-box a { font-weight: 700; }
+
+/* ---------- 对比表格（§2.8） ---------- */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--r-sm);
+}
+.table-scroll table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  margin: var(--s4) 0;
+  font-size: 14px;
+}
+.table-scroll th,
+.table-scroll td {
+  border: 1px solid var(--border-default);
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.table-scroll th { background: var(--bg-surface); color: var(--fg-default); }
+.table-scroll td { color: var(--fg-muted); }
+.table-scroll tr.bgoff-row td { outline: 1px solid var(--accent); outline-offset: -1px; }
+
+/* 移动端横滚：首列 sticky + 键盘可滚动容器 */
+@media (max-width: 767px) {
+  .table-scroll th:first-child,
+  .table-scroll td:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--bg-surface);
+  }
+}
+
+/* ---------- 存储透明表（privacy, §3.3） ---------- */
+.storage-table code { font-size: 13px; }
+
+/* ---------- 页尾 CTA（privacy/about 唯一 Primary） ---------- */
+.end-cta { margin-top: var(--s12); }
+
+/* ---------- 404 ---------- */
+.error-page { text-align: center; padding-top: 80px; padding-bottom: 80px; }
+.error-page .code {
+  font-size: 64px;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: var(--s3);
+}
+.error-page h2 { font-size: 22px; margin-bottom: 10px; }
+.error-page p { color: var(--fg-muted); margin-bottom: var(--s8); }
+.error-page .alt { margin-top: var(--s6); font-size: 14px; }
+.error-page .alt a { color: var(--fg-muted); }
+.error-page .alt a:hover { color: var(--fg-default); }
+
+/* ---------- 小节间距（§3.2 移动端 36px） ---------- */
+@media (max-width: 767px) {
+  .content h2 { margin: 36px 0 12px; }
+}

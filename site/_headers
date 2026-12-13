@@ -1,0 +1,41 @@
+# BGOff — Cloudflare Pages headers（SYSTEM-DESIGN §6.2）
+# 安全头 + 缓存策略。CSP 说明：
+#  - script-src 放行 jsDelivr（@imgly 库 + onnxruntime-web，M0 仅此一个第三方脚本域）
+#    + 'wasm-unsafe-eval'（onnxruntime 编译 WASM）+ import map 内容的 sha256 白名单
+#    （内联 <script type="importmap"> 无 unsafe-inline）。修改 index.html 的 importmap
+#    内容后必须同步更新此 hash！
+#  - style-src 'self'：全站无内联样式/无 <style> 块（本次重构已清除），故不含 unsafe-inline。
+#  - connect-src 白名单 = 同源 + jsDelivr + staticimgly（@imgly 模型数据 CDN）——
+#    从协议层禁止任何图片数据出站（P0-1 AC3 双保险）。
+#  - M1 模型自托管后收窄为 default-src 'self'（无任何第三方域）。
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net 'sha256-Or0nmR1yVsieFB/fVMF9VQknjGXNIYZLEq+HLUAWDxs='; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://staticimgly.com; worker-src 'self' blob:; media-src 'blob:'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+
+/assets/js/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/css/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/model/*
+  Cache-Control: public, max-age=31536000, immutable
+/icons/*
+  Cache-Control: public, max-age=31536000, immutable
+/og.png
+  Cache-Control: public, max-age=604800
+
+/*.html
+  Cache-Control: max-age=0, must-revalidate
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/sitemap.xml
+  Cache-Control: max-age=3600

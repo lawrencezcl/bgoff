@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Background Remover — Remove BG Online, No Signup, No Upload | BGOff</title>
+<meta name="description" content="Free background remover that runs entirely in your browser. Remove image backgrounds in seconds — no signup, no watermark, full-size download, and your photos never leave your device. The best free remove.bg alternative after its shutdown.">
+<link rel="canonical" href="https://bgoff.app/">
+
+<!-- Open Graph / Twitter（四件套规范，PRD §4.2） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BGOff">
+<meta property="og:title" content="Free Background Remover — Remove BG Online, No Signup, No Upload">
+<meta property="og:description" content="Remove image backgrounds in seconds, entirely in your browser. No signup, no watermark, full-size transparent PNG — your photos never leave your device.">
+<meta property="og:url" content="https://bgoff.app/">
+<meta property="og:image" content="https://bgoff.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Background Remover — Remove BG Online, No Signup, No Upload">
+<meta name="twitter:description" content="Remove image backgrounds in seconds, entirely in your browser. No signup, no watermark, full-size transparent PNG — your photos never leave your device.">
+<meta name="twitter:image" content="https://bgoff.app/og.png">
+
+<!-- 图标 / PWA（PWA AC1/AC4） -->
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BGOff">
+
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/tool.css">
+
+<!-- 结构化数据：WebApplication（offers price 0）+ Organization + FAQPage（与页面 FAQ 逐字映射） -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "BGOff",
+      "url": "https://bgoff.app/",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any (browser-based)",
+      "browserRequirements": "Requires WebAssembly support",
+      "description": "Free background remover that runs entirely in your browser. No signup, no watermark, full-size transparent PNG — photos never leave your device.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "Organization",
+      "name": "BGOff",
+      "url": "https://bgoff.app/",
+      "email": "privacy@bgoff.app"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Are my photos uploaded anywhere?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. BGOff runs an AI segmentation model inside your browser with WebAssembly. Your image is processed in memory on your device and is never transmitted to any server — we couldn't see it if we wanted to." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the maximum image size?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Files up to 30 MB and up to 8000 px on the long edge. The downloaded PNG always matches your original resolution exactly — no downsampling, no watermark." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it really free?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. No credits, no trials, no accounts, no watermarks. The tool runs locally on your device, so it costs us nothing to run and stays free." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which browsers are supported?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Recent versions of Chrome, Edge, Firefox and Safari — anything with WebAssembly support. The first run downloads the AI model (~40 MB), which is then cached for offline use." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<!-- Import map: resolves the bare-specifier imports (onnxruntime-web) inside the
+     @imgly/background-removal bundle so the tool works standalone from the jsDelivr CDN.
+     Versions are exactly pinned (no ^ / latest). Inline importmap content is
+     hash-allowlisted in _headers (CSP script-src 'sha256-…'); any edit here
+     requires updating that hash. -->
+<script type="importmap">
+{
+  "imports": {
+    "onnxruntime-web": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/ort.min.mjs",
+    "onnxruntime-web/webgpu": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/ort.webgpu.min.mjs"
+  }
+}
+</script>
+<!-- Safari 15/16.3 import map polyfill（仅 M0；M1 自托管 bundle 后移除） -->
+<script async src="/assets/js/vendor/es-module-shims.min.js"></script>
+<script type="module" src="/assets/js/pages/index.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#tool">Skip to tool</a>
+
+<header class="site-header" role="banner">
+  <a class="logo" href="/">BGOff</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="/remove-bg-alternative.html">remove.bg Alternative</a>
+    <a href="/#tool">Free Tool</a>
+    <a href="/privacy.html">Privacy</a>
+  </nav>
+</header>
+
+<main class="container container-tool" id="main">
+  <h1>Remove Image Background — Free, Instant, Never Uploaded</h1>
+  <p class="lead">The free background remover that runs 100% in your browser. No signup. No watermark. Full-size PNG download. Your photos never leave your device.</p>
+
+  <div class="badges" aria-label="Product guarantees">
+    <span class="badge"><span aria-hidden="true">✓</span> 100% Free</span>
+    <span class="badge"><span aria-hidden="true">✓</span> No Signup</span>
+    <span class="badge"><span aria-hidden="true">✓</span> No Watermark</span>
+    <span class="badge"><span aria-hidden="true">✓</span> Full-Size Download</span>
+    <span class="badge"><span aria-hidden="true">✓</span> Photos Never Uploaded</span>
+  </div>
+
+  <!-- ============ 工具区（首屏视觉重心） ============ -->
+  <section class="tool-section" id="tool" aria-label="Background remover tool">
+    <!-- Dropzone：六态状态机（default/hover/dragover/processing/result/error/unsupported） -->
+    <div id="dropzone" class="dropzone" role="button" tabindex="0"
+         aria-label="Upload an image to remove its background" data-state="default">
+      <p class="dz-main">
+        <span class="dz-main-default">🖼️ Drop an image here, or click to browse</span>
+        <span class="dz-main-drop" aria-hidden="true">Drop to remove the background</span>
+      </p>
+      <p class="dz-sub">JPG, PNG, or WebP — up to 30 MB. Processed on your device, never uploaded.</p>
+
+      <!-- 错误容器：role=alert（§5.3）；文案由 §4.4 表驱动 -->
+      <div class="dz-error" role="alert" data-dz-error tabindex="-1" hidden>
+        <p class="dz-error-msg" data-dz-error-msg></p>
+        <div class="dz-error-actions">
+          <button type="button" class="btn btn-secondary" data-dz-retry hidden>Retry</button>
+          <button type="button" class="btn btn-ghost" data-dz-try hidden>Try another image</button>
+        </div>
+      </div>
+
+      <input type="file" id="file-input" accept="image/*" hidden>
+    </div>
+
+    <!-- 进度：两阶段（模型下载 / 推理）+ aria-live 状态行；min-height 预留防 CLS -->
+    <div data-progress class="progress-zone">
+      <p class="progress-status" role="status" aria-live="polite" data-progress-status></p>
+      <div class="progressbar" role="progressbar" aria-label="Processing progress"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progress-bar hidden>
+        <div class="progressbar-fill" data-progress-fill></div>
+      </div>
+    </div>
+
+    <!-- 结果区：棋盘底预览 + 下载 + 背景切换（仅重绘，永不重推理） -->
+    <div id="result" class="result" hidden>
+      <div class="canvas-wrap" role="img"
+           aria-label="Result preview: subject on transparent background" data-result-wrap>
+        <canvas data-result-canvas aria-hidden="true"></canvas>
+      </div>
+      <p class="result-status" data-result-status></p>
+      <div class="result-actions">
+        <button type="button" id="download" class="btn btn-primary" data-result-download>⬇ Download Full-Size PNG</button>
+        <div class="bg-group" role="group" aria-label="Background">
+          <button type="button" class="btn btn-secondary" data-bg-transparent aria-pressed="true">Transparent</button>
+          <button type="button" class="btn btn-secondary" data-bg-white aria-pressed="false">White BG</button>
+        </div>
+        <button type="button" id="new-image" class="btn btn-ghost">New image</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Why BGOff? ============ -->
+  <section class="section" aria-labelledby="why-title">
+    <h2 id="why-title">Why BGOff?</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Private by design</h3>
+        <p>The AI model runs on your device with WebAssembly. Your images are never uploaded to any server — we couldn't see them if we wanted to.</p>
+      </div>
+      <div class="card">
+        <h3>Truly free</h3>
+        <p>No credits, no trials, no watermarks. Download at full original resolution as a transparent PNG, every time.</p>
+      </div>
+      <div class="card">
+        <h3>remove.bg successor</h3>
+        <p>remove.bg's website closed on Dec 1, 2026 and now redirects to Canva. If you miss its one-click simplicity — without the account requirement — <a href="/remove-bg-alternative.html">see how BGOff compares</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ How it works ============ -->
+  <section class="section" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>1. Drop your image</h3>
+        <p>Any JPG, PNG or WebP from your phone or computer.</p>
+      </div>
+      <div class="card">
+        <h3>2. AI removes the BG</h3>
+        <p>An industry-standard segmentation model loads once in your browser (~40MB, cached) and cuts out your subject.</p>
+      </div>
+      <div class="card">
+        <h3>3. Download instantly</h3>
+        <p>Transparent PNG at full resolution, or pick a white background.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ（与 FAQPage JSON-LD 逐字映射） ============ -->
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">FAQ</h2>
+    <h3>Are my photos uploaded anywhere?</h3>
+    <p>No. BGOff runs an AI segmentation model inside your browser with WebAssembly. Your image is processed in memory on your device and is never transmitted to any server — we couldn't see it if we wanted to.</p>
+    <h3>What is the maximum image size?</h3>
+    <p>Files up to 30 MB and up to 8000 px on the long edge. The downloaded PNG always matches your original resolution exactly — no downsampling, no watermark.</p>
+    <h3>Is it really free?</h3>
+    <p>Yes. No credits, no trials, no accounts, no watermarks. The tool runs locally on your device, so it costs us nothing to run and stays free.</p>
+    <h3>Which browsers are supported?</h3>
+    <p>Recent versions of Chrome, Edge, Firefox and Safari — anything with WebAssembly support. The first run downloads the AI model (~40 MB), which is then cached for offline use.</p>
+  </section>
+</main>
+
+<footer class="site-footer" role="contentinfo">
+  <p>© 2026 BGOff · <a href="/remove-bg-alternative.html">Best remove.bg alternatives</a> · <a href="/privacy.html">Privacy</a> · Your photos stay on your device.</p>
+</footer>
+</body>
+</html>

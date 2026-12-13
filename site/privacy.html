@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy Policy — Your Photos Never Leave Your Device | BGOff</title>
+<meta name="description" content="BGOff privacy policy: all background removal runs locally in your browser. No uploads, no accounts, no tracking, no cookies — your images never leave your device.">
+<link rel="canonical" href="https://bgoff.app/privacy.html">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BGOff">
+<meta property="og:title" content="Privacy Policy — Your Photos Never Leave Your Device">
+<meta property="og:description" content="All background removal runs locally in your browser. No uploads, no accounts, no tracking, no cookies — your images never leave your device.">
+<meta property="og:url" content="https://bgoff.app/privacy.html">
+<meta property="og:image" content="https://bgoff.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Privacy Policy — Your Photos Never Leave Your Device">
+<meta name="twitter:description" content="All background removal runs locally in your browser. No uploads, no accounts, no tracking, no cookies.">
+<meta name="twitter:image" content="https://bgoff.app/og.png">
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0d1117">
+
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/content.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Privacy Policy — Your Photos Never Leave Your Device",
+  "url": "https://bgoff.app/privacy.html",
+  "publisher": { "@type": "Organization", "name": "BGOff", "url": "https://bgoff.app/" }
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" role="banner">
+  <a class="logo" href="/">BGOff</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="/remove-bg-alternative.html">remove.bg Alternative</a>
+    <a href="/#tool">Free Tool</a>
+    <a href="/privacy.html" aria-current="page">Privacy</a>
+  </nav>
+</header>
+
+<main class="container container-text content" id="main">
+  <h1>Privacy Policy</h1>
+  <p class="meta">Effective December 2026 · Applies to bgoff.app</p>
+
+  <div class="hl-box">
+    <ul>
+      <li><span class="check" aria-hidden="true">✓</span><strong>Images never leave your device</strong> — processing happens in your browser.</li>
+      <li><span class="check" aria-hidden="true">✓</span><strong>No cookies, no trackers</strong> — no analytics, no pixels, no fingerprinting.</li>
+      <li><span class="check" aria-hidden="true">✓</span><strong>No accounts, no emails</strong> — nothing to sign up for, nothing to leak.</li>
+    </ul>
+  </div>
+
+  <h2>1. Your images never leave your device</h2>
+  <p>All background removal happens locally on your computer or phone. When you drop an image into the tool, it is processed in memory by an AI segmentation model that runs on your device (WebAssembly). <strong>No image data is ever transmitted to us or to any server.</strong> We couldn't look at your photos even if we wanted to — they never reach us.</p>
+  <p>Processed images exist only in your browser's memory. Closing or reloading the tab erases them. Nothing is stored on our side, because there is no "our side" for image data. This is not just policy text — the site's <code>Content-Security-Policy</code> header blocks any image-bearing connection at the protocol level.</p>
+
+  <h2>2. No accounts, no cookies, no tracking</h2>
+  <ul>
+    <li><strong>No accounts or sign-ups.</strong> The tool works with no registration, so there is no user data to store.</li>
+    <li><strong>No cookies.</strong> We do not set any cookies — functional, analytical, or advertising. There is no cookie consent banner because there is nothing to consent to.</li>
+    <li><strong>No analytics or tracking.</strong> We run no Google Analytics, no ad networks, no fingerprinting, no session recording, and no social media pixels.</li>
+    <li><strong>No data sales.</strong> We collect no personal data, so there is nothing to sell or share.</li>
+  </ul>
+
+  <h2>3. What is stored on your device (the full list)</h2>
+  <p>Everything below lives in <em>your</em> browser, on <em>your</em> device. Clearing your browser's site data removes all of it. We store nothing server-side.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Local storage table, scrollable">
+    <table class="storage-table">
+      <tr><th scope="col">Storage</th><th scope="col">Key / database</th><th scope="col">Content</th><th scope="col">How to clear</th></tr>
+      <tr>
+        <td>localStorage</td>
+        <td><code>bgoff:bgMode</code></td>
+        <td>Your last background preference (White / Transparent) so the next image uses the same setting</td>
+        <td>Clear site data in your browser</td>
+      </tr>
+      <tr>
+        <td>Cache Storage</td>
+        <td><code>bgoff-shell-v*</code></td>
+        <td>The app's own static files (HTML/CSS/JS/icons) so the site works offline</td>
+        <td>Clear site data, or updated automatically on new versions</td>
+      </tr>
+      <tr>
+        <td>Cache Storage</td>
+        <td><code>bgoff-models-v*</code></td>
+        <td>The AI model (~40 MB) downloaded on first use, so repeat visits work instantly — even offline</td>
+        <td>Clear site data in your browser</td>
+      </tr>
+      <tr>
+        <td>IndexedDB</td>
+        <td><code>bgoff-history</code></td>
+        <td><em>Planned (not yet active):</em> recent results so you can look them back up locally</td>
+        <td>An in-tool "Clear history" button once shipped</td>
+      </tr>
+      <tr>
+        <td>Cookies / tracking</td>
+        <td><code>— none —</code></td>
+        <td>We set nothing. No consent banner needed.</td>
+        <td>—</td>
+      </tr>
+    </table>
+  </div>
+
+  <h2>4. What is downloaded to your browser (not uploaded)</h2>
+  <p>On first use, the tool fetches from public CDN infrastructure:</p>
+  <ul>
+    <li>The application code and the AI model (~40&nbsp;MB) are downloaded from third-party content delivery networks (<code>cdn.jsdelivr.net</code> and img.ly's data CDN <code>staticimgly.com</code>). These are <strong>downloads of code and model weights only</strong> — no image or device data is sent with these requests beyond what any standard HTTPS request contains.</li>
+    <li>The model is kept in your browser's Cache Storage so subsequent visits don't re-download it — this also makes the tool work offline. This cache lives on your device and can be cleared at any time via your browser settings.</li>
+  </ul>
+  <p>These third parties serve static files; they receive standard connection metadata (such as your IP address, visible to any website you visit) but have no access to your images. <strong>On our roadmap:</strong> the model will be served from bgoff.app itself, eliminating third-party requests entirely.</p>
+
+  <h2>5. Server logs and hosting</h2>
+  <p>The site is delivered as static files. We do not operate image-processing servers, databases of user content, or analytics pipelines. If our static host generates transient access logs (as all web servers do for security and abuse prevention), those logs contain no information about the images you process, because the images are never transmitted.</p>
+
+  <h2>6. Children's privacy</h2>
+  <p>The service is not directed to children under 13 (or the equivalent minimum age in your jurisdiction), and because it collects no personal data, it does not knowingly collect data from children. Parents can comfortably let children use it for the same reason: photos stay on the device.</p>
+
+  <h2>7. Your rights</h2>
+  <p>Under laws such as the CCPA/CPRA (California) and GDPR (EU/UK), you have rights to access, delete, and port personal data. Because BGOff collects and stores no personal data, there is nothing for us to access, delete, or export. You remain in full control: everything the tool touches stays in your browser and is destroyed when you close the tab.</p>
+
+  <h2>8. Third-party links</h2>
+  <p>The site links to third-party pages (for example, in our remove.bg alternatives article). We are not responsible for the privacy practices of those external sites.</p>
+
+  <h2>9. Changes to this policy</h2>
+  <p>If this policy changes, the updated version will be posted on this page with a revised effective date. Material changes that would affect data handling will be reflected in the summary above — which, as designed, should always be able to say the same thing: nothing is uploaded, nothing is tracked.</p>
+
+  <h2>10. Contact</h2>
+  <p>Questions about this policy? Reach us at <strong>privacy@bgoff.app</strong>.</p>
+
+  <div class="end-cta">
+    <a class="btn btn-primary" href="/">Try the background remover</a>
+  </div>
+</main>
+
+<footer class="site-footer" role="contentinfo">
+  <p>© 2026 BGOff · <a href="/">Free browser-based background remover</a> · <a href="/remove-bg-alternative.html">remove.bg Alternatives</a> · Your photos stay on your device.</p>
+</footer>
+</body>
+</html>
