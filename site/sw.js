@@ -15,7 +15,7 @@
  */
 
 /* 部署新版本时必须递增：v1.0.0 → v1.0.1 …（缓存组换名，自动淘汰旧版） */
-const SHELL_VERSION = 'v1.1.0-m1';
+const SHELL_VERSION = 'v1.2.0-m1';
 const SHELL_CACHE = `bgoff-shell-${SHELL_VERSION}`;
 /** 模型缓存组：同域 vendor 化后，权重文件为 immutable 静态资产；目录内容变化才 bump v{N} */
 const MODELS_CACHE = 'bgoff-models-v3';
@@ -33,6 +33,7 @@ const MODEL_WARMUP_URLS = [
 const SHELL_ASSETS = [
   '/',
   '/index.html',
+  '/batch.html',
   '/remove-bg-alternative.html',
   '/unscreen-alternative.html',
   '/privacy.html',
@@ -40,13 +41,20 @@ const SHELL_ASSETS = [
   '/assets/css/base.css',
   '/assets/css/tool.css',
   '/assets/css/content.css',
+  '/assets/css/batch.css',
   '/assets/js/core/engine.js',
   '/assets/js/core/image.js',
   '/assets/js/ui/dropzone.js',
   '/assets/js/ui/progress.js',
   '/assets/js/ui/result.js',
+  '/assets/js/ui/install.js',
   '/assets/js/bg/compositor.js',
+  '/assets/js/batch/queue.js',
+  '/assets/js/batch/zip.js',
+  '/assets/js/vendor/fflate.js',
+  '/assets/js/storage/history.js',
   '/assets/js/pages/index.js',
+  '/assets/js/pages/batch.js',
   '/favicon.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',

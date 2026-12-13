@@ -11,7 +11,10 @@ import { DropzoneController } from '../ui/dropzone.js';
 import { createProgressUI } from '../ui/progress.js';
 import { ResultView } from '../ui/result.js';
 import { createEngine } from '../core/engine.js';
-import { decode, ImageRejected, LIMITS, resultFilename } from '../core/image.js';
+import { decode, ImageRejected, LIMITS, resultFilename, toPngBlob } from '../core/image.js';
+import { composite } from '../bg/compositor.js';
+import { HistoryStore } from '../storage/history.js';
+import { initInstallPrompt } from '../ui/install.js';
 
 /* ---------- §4.4 失败文案（逐字，数字动态） ---------- */
 const COPY = /** @type {const} */ ({
@@ -37,6 +40,13 @@ const INFER_LARGE =
 const MULTI_FILE_NOTICE =
   'Batch processing is coming soon — for now only the first image is processed.';
 
+/* ---------- 本地历史抽屉文案（P1-3） ---------- */
+const HISTORY_COPY = /** @type {const} */ ({
+  restored: (/** @type {number} */ w, /** @type {number} */ h, /** @type {string} */ when) =>
+    `Restored from history — ${w}\u00d7${h} px, saved ${when}.`,
+  empty: 'Nothing here yet — your recent results will appear here.',
+});
+
 /** localStorage 偏好键（§3.6 存储透明表数据源） */
 const BG_MODE_KEY = 'bgoff:bgMode';
 
@@ -60,6 +70,24 @@ function $(/** @type {string} */ sel) {
   return /** @type {HTMLElement} */ (document.querySelector(sel));
 }
 
+/**
+ * 96px 缩略图 dataURL（历史记录用；透明通道保留 PNG）。
+ * @param {ImageBitmap} bitmap
+ * @param {number} [px]
+ * @returns {string}
+ */
+function makeThumbDataUrl(bitmap, px = 96) {
+  const scale = Math.min(1, px / Math.max(bitmap.width, bitmap.height));
+  const tw = Math.max(1, Math.round(bitmap.width * scale));
+  const th = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = tw;
+  canvas.height = th;
+  const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+  ctx.drawImage(bitmap, 0, 0, tw, th);
+  return canvas.toDataURL('image/png');
+}
+
 function boot() {
   const dropzoneEl = $('#dropzone');
   const progressEl = $('[data-progress]');
@@ -70,6 +98,138 @@ function boot() {
   const view = new ResultView(resultEl);
   view.restoreMode(loadBgMode());
   view.onDownload(handleDownload);
+
+  /* ---------- 本地历史（P1-3；IndexedDB 不可用 → 静默禁用，抽屉保持 hidden） ---------- */
+  /** @type {HistoryStore | null} */
+  let historyStore = null;
+  const historyDrawer = $('[data-history]');
+  const historyToggle = /** @type {HTMLButtonElement} */ ($('#history-toggle'));
+  const historyPanel = /** @type {HTMLElement} */ ($('[data-history-panel]'));
+  const historyListEl = /** @type {HTMLElement} */ ($('[data-history-list]'));
+  const historyClearBtn = /** @type {HTMLButtonElement} */ ($('[data-history-clear]'));
+
+  /** @param {number} ts @returns {string} 本地时间短格式 */
+  function fmtTime(ts) {
+    try {
+      return new Date(ts).toLocaleString(undefined, {
+        month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
+      });
+    } catch {
+      return '';
+    }
+  }
+
+  async function renderHistory() {
+    if (!historyStore) return;
+    const entries = await historyStore.list();
+    historyListEl.textContent = '';
+    if (entries.length === 0) {
+      const empty = document.createElement('li');
+      empty.className = 'history-empty';
+      empty.textContent = HISTORY_COPY.empty;
+      historyListEl.appendChild(empty);
+      historyClearBtn.hidden = true;
+      return;
+    }
+    historyClearBtn.hidden = false;
+    for (const entry of entries) {
+      const li = document.createElement('li');
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'history-item';
+      item.setAttribute('data-history-item', entry.id);
+      item.setAttribute('aria-label',
+        `Restore result ${entry.width}\u00d7${entry.height} saved ${fmtTime(entry.ts)}`);
+      const img = document.createElement('img');
+      img.className = 'history-thumb';
+      img.src = entry.thumb;
+      img.alt = '';
+      img.width = 48;
+      img.height = 48;
+      const meta = document.createElement('span');
+      meta.className = 'history-meta';
+      const dims = document.createElement('span');
+      dims.className = 'history-dims';
+      dims.textContent = `${entry.width}\u00d7${entry.height} px`;
+      const when = document.createElement('span');
+      when.className = 'history-date';
+      when.textContent = `${fmtTime(entry.ts)} · ${entry.mode === 'white' ? 'White BG' : 'Transparent'}`;
+      meta.append(dims, when);
+      item.append(img, meta);
+      item.addEventListener('click', () => void restoreEntry(entry.id));
+      li.appendChild(item);
+      historyListEl.appendChild(li);
+    }
+  }
+
+  /**
+   * 回看：从 IndexedDB 恢复显示（P1-3 AC2）——blob → bitmap → 结果区，
+   * 不重推理（引擎零调用）；processing 中忽略点击（防状态机撕搰）。
+   * @param {string} id
+   */
+  async function restoreEntry(id) {
+    if (!historyStore || dropzone.state === 'processing') return;
+    const entry = await historyStore.get(id);
+    if (!entry || !entry.result) return;
+    try {
+      const bitmap = await createImageBitmap(entry.result);
+      const text = HISTORY_COPY.restored(entry.width, entry.height, fmtTime(entry.ts));
+      await view.show(bitmap, text);
+      view.setMode(entry.mode === 'white' ? 'white' : 'transparent');
+      progress.reset();
+      progress.setMessage(text);
+      dropzone.setState('result');
+      view.focusDownload();
+    } catch {
+      /* 记录 blob 损坏：静默忽略（fail-soft，R8） */
+    }
+  }
+
+  /**
+   * 成功后异步落历史（不阻塞结果展示）：thumb 96px dataURL + 原图尺寸 +
+   * 时间 + 模式 + 全尺寸透明 PNG blob（LRU 20 条 / 50MB）。失败静默。
+   * @param {ImageBitmap} fg
+   * @param {'transparent' | 'white'} mode
+   */
+  function saveHistory(fg, mode) {
+    if (!historyStore) return;
+    void (async () => {
+      try {
+        const thumb = makeThumbDataUrl(fg);
+        const blob = await toPngBlob(composite(fg, 'transparent'));
+        await historyStore.add({
+          ts: Date.now(),
+          width: fg.width,
+          height: fg.height,
+          mode,
+          thumb,
+          result: blob,
+        });
+        if (!historyPanel.hidden) await renderHistory();
+      } catch {
+        /* 历史写入失败静默（配额/隐私模式），核心流程零依赖 */
+      }
+    })();
+  }
+
+  historyToggle.addEventListener('click', () => {
+    const open = historyPanel.hidden;
+    historyPanel.hidden = !open;
+    historyToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) void renderHistory();
+  });
+  historyClearBtn.addEventListener('click', () => {
+    if (!historyStore) return;
+    void historyStore.clear().then(() => renderHistory()).catch(() => { /* fail-soft */ });
+  });
+
+  HistoryStore.open()
+    .then((store) => {
+      if (!store) return; // P1-3 AC3：不可用 → 抽屉永不显示，一行说明都不出现（静默）
+      historyStore = store;
+      historyDrawer.hidden = false; // 抽屉可用
+    })
+    .catch(() => { /* fail-soft */ });
 
   const dropzone = new DropzoneController(dropzoneEl, {
     onFile: (file) => void run(file),
@@ -129,7 +289,10 @@ function boot() {
       view.focusDownload();
       dropzone.setState('result');
 
-      /* 5. L3 显式预热：首次成功推理后通知 SW 预缓存模型（断网可用性的确定性时刻，§3.1） */
+      /* 5. 本地历史落库（异步，不阻塞；LRU 20 条，P1-3） */
+      saveHistory(result.bitmap, view.getMode());
+
+      /* 6. L3 显式预热：首次成功推理后通知 SW 预缓存模型（断网可用性的确定性时刻，§3.1） */
       warmupModels();
     } catch (err) {
       dropzone.setState('error', classifyError(err, stage));
@@ -200,6 +363,9 @@ function boot() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => { /* 静默降级 */ });
   }
+
+  /* PWA 安装入口（M1）：beforeinstallprompt 捕获 → 顶栏按钮；iOS beforeunload 替代 */
+  initInstallPrompt();
 
   /* 「New image」：清空结果与 file input，回到 dropzone default（§4.3；bgMode 保持，P0-4 AC3） */
   const newBtn = /** @type {HTMLButtonElement} */ ($('#new-image'));

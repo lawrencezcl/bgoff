@@ -120,6 +120,21 @@ img, canvas, svg { display: block; max-width: 100%; }
   color: var(--fg-default);
   border-bottom: 2px solid var(--accent);
 }
+/* PWA「Install App」顶栏按钮（M1；beforeinstallprompt 捕获前 hidden） */
+.btn-install {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  min-height: 36px;
+  font-size: 13px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: transparent;
+}
+.btn-install:hover { background: var(--accent-hover); }
+.btn-install[hidden] { display: none; }
+@media (max-width: 767px) {
+  .btn-install { padding: 6px 12px; }
+}
 
 /* ---------- Footer（§2.2） ---------- */
 .site-footer {

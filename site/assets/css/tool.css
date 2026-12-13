@@ -176,6 +176,89 @@
   color: var(--accent);
 }
 
+/* ---------- 本地历史抽屉（P1-3；抽屉 = 结果区下方可折叠面板） ---------- */
+.history { margin-top: var(--s4); }
+.history[hidden] { display: none; }
+.history-toggle[aria-expanded="true"] { color: var(--fg-default); }
+.history-panel {
+  margin-top: var(--s3);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-lg);
+  padding: var(--s3);
+  text-align: left;
+  animation: history-open 200ms ease-out;
+}
+.history-panel[hidden] { display: none; }
+@keyframes history-open {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.history-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  max-height: 280px;
+  overflow-y: auto;
+}
+.history-empty {
+  font-size: 13px;
+  color: var(--fg-muted);
+  padding: var(--s2);
+}
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border-muted);
+  border-radius: var(--r-md);
+  padding: var(--s2) var(--s3);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+.history-item:hover { border-color: var(--accent); }
+.history-thumb {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: var(--r-sm);
+  /* 透明缩略图棋盘底（与结果区一致） */
+  background:
+    repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%)
+    50% / 12px 12px;
+}
+.history-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.history-dims {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg-default);
+}
+.history-date {
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+.history-actions {
+  margin-top: var(--s3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  flex-wrap: wrap;
+}
+.history-note {
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
 /* ---------- 响应式（§6.1 / §3.1 移动端要点） ---------- */
 @media (max-width: 767px) {
   .dropzone {

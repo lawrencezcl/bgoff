@@ -96,8 +96,10 @@
     <a href="/remove-bg-alternative.html">remove.bg Alternative</a>
     <a href="/unscreen-alternative.html">Unscreen Alternative</a>
     <a href="/#tool">Free Tool</a>
+    <a href="/batch.html">Batch</a>
     <a href="/privacy.html">Privacy</a>
   </nav>
+  <button type="button" class="btn btn-install" data-install hidden>Install App</button>
 </header>
 
 <main class="container container-tool" id="main">
@@ -158,6 +160,19 @@
           <button type="button" class="btn btn-secondary" data-bg-white aria-pressed="false">White BG</button>
         </div>
         <button type="button" id="new-image" class="btn btn-ghost">New image</button>
+      </div>
+
+      <!-- 本地历史抽屉（IndexedDB 不可用时静默禁用，P1-3 AC3） -->
+      <div class="history" data-history hidden>
+        <button type="button" id="history-toggle" class="btn btn-ghost history-toggle"
+                aria-expanded="false" aria-controls="history-panel">🕘 History</button>
+        <div id="history-panel" class="history-panel" data-history-panel hidden>
+          <ul class="history-list" data-history-list aria-label="Recent results"></ul>
+          <div class="history-actions">
+            <button type="button" class="btn btn-ghost" data-history-clear>Clear history</button>
+            <p class="history-note" data-history-note role="status">History stays on this device only.</p>
+          </div>
+        </div>
       </div>
     </div>
   </section>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Batch Background Remover — Remove BG from Multiple Images, Free & Private | BGOff</title>
+<meta name="description" content="Remove backgrounds from up to 20 images at once — free, no signup, no watermark. Batch processing runs entirely in your browser and downloads as one ZIP. Your photos never leave your device.">
+<link rel="canonical" href="https://bgoff.win/batch.html">
+
+<!-- Open Graph / Twitter（四件套规范，PRD §4.2） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BGOff">
+<meta property="og:title" content="Batch Background Remover — Remove BG from Multiple Images, Free & Private">
+<meta property="og:description" content="Remove backgrounds from up to 20 images at once — free, no signup, no watermark. Runs entirely in your browser, downloads as one ZIP.">
+<meta property="og:url" content="https://bgoff.win/batch.html">
+<meta property="og:image" content="https://bgoff.win/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Batch Background Remover — Remove BG from Multiple Images, Free & Private">
+<meta name="twitter:description" content="Remove backgrounds from up to 20 images at once — free, no signup, no watermark. Runs entirely in your browser, downloads as one ZIP.">
+<meta name="twitter:image" content="https://bgoff.win/og.png">
+
+<!-- 图标 / PWA（PWA AC1/AC4） -->
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BGOff">
+
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/tool.css">
+<link rel="stylesheet" href="/assets/css/batch.css">
+
+<!-- 结构化数据：WebApplication（offers price 0）+ Organization（SYSTEM-DESIGN §3.5） -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "BGOff Batch",
+      "url": "https://bgoff.win/batch.html",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any (browser-based)",
+      "browserRequirements": "Requires WebAssembly support",
+      "description": "Batch background remover that processes up to 20 images entirely in your browser. No signup, no watermark, full-size transparent PNGs delivered as one ZIP — photos never leave your device.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "Organization",
+      "name": "BGOff",
+      "url": "https://bgoff.win/",
+      "email": "privacy@bgoff.win"
+    }
+  ]
+}
+</script>
+
+<script type="module" src="/assets/js/pages/batch.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#tool">Skip to tool</a>
+
+<header class="site-header" role="banner">
+  <a class="logo" href="/">BGOff</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="/remove-bg-alternative.html">remove.bg Alternative</a>
+    <a href="/unscreen-alternative.html">Unscreen Alternative</a>
+    <a href="/#tool">Free Tool</a>
+    <a href="/batch.html" aria-current="page">Batch</a>
+    <a href="/privacy.html">Privacy</a>
+  </nav>
+  <button type="button" class="btn btn-install" data-install hidden>Install App</button>
+</header>
+
+<main class="container container-tool" id="main">
+  <h1>Batch Background Remover — Up to 20 Images, One ZIP</h1>
+  <p class="lead">Drop multiple images and remove all their backgrounds at once — free, no signup, no watermark. Everything runs on your device and downloads as a single ZIP.</p>
+
+  <div class="badges" aria-label="Product guarantees">
+    <span class="badge"><span aria-hidden="true">✓</span> 20 Images at Once</span>
+    <span class="badge"><span aria-hidden="true">✓</span> 100% Free</span>
+    <span class="badge"><span aria-hidden="true">✓</span> No Watermark</span>
+    <span class="badge"><span aria-hidden="true">✓</span> Full-Size Download</span>
+    <span class="badge"><span aria-hidden="true">✓</span> Photos Never Uploaded</span>
+  </div>
+
+  <!-- ============ 批量工具区（复用 dropzone 六态 + 队列列表 + sticky 操作条） ============ -->
+  <section class="tool-section" id="tool" aria-label="Batch background remover tool">
+    <div id="dropzone" class="dropzone" role="button" tabindex="0"
+         aria-label="Upload images to remove their backgrounds" data-state="default">
+      <p class="dz-main">
+        <span class="dz-main-default">🖼️ Drop images here, or click to browse — select up to 20</span>
+        <span class="dz-main-drop" aria-hidden="true">Drop to queue the batch</span>
+      </p>
+      <p class="dz-sub">JPG, PNG, or WebP — up to 20 images, 30 MB each. Processed one by one on your device, never uploaded.</p>
+
+      <!-- 错误容器：role=alert（§5.3）；文案由 §4.4 表驱动 -->
+      <div class="dz-error" role="alert" data-dz-error tabindex="-1" hidden>
+        <p class="dz-error-msg" data-dz-error-msg></p>
+        <div class="dz-error-actions">
+          <button type="button" class="btn btn-secondary" data-dz-retry hidden>Retry</button>
+          <button type="button" class="btn btn-ghost" data-dz-try hidden>Try another image</button>
+        </div>
+      </div>
+
+      <input type="file" id="file-input" accept="image/*" multiple hidden>
+    </div>
+
+    <!-- sticky 操作条：计数 + ZIP 下载 + 清空（队列非空时出现） -->
+    <div class="batch-bar" data-batch-bar hidden>
+      <p class="batch-counts" data-batch-counts role="status" aria-live="polite"></p>
+      <div class="batch-actions">
+        <button type="button" class="btn btn-primary" data-batch-zip disabled>⬇ Download ZIP</button>
+        <button type="button" class="btn btn-ghost" data-batch-clear>Clear all</button>
+      </div>
+    </div>
+
+    <!-- 串行队列列表：每行一张，进度/状态/失败标注/单张重试 -->
+    <ol class="queue-list" data-queue hidden aria-label="Batch queue"></ol>
+
+    <p class="batch-note" data-batch-note role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- ============ How batch works ============ -->
+  <section class="section" aria-labelledby="how-title">
+    <h2 id="how-title">How batch processing works</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>1. Drop up to 20 images</h3>
+        <p>Select or drag multiple JPG, PNG or WebP files at once. Nothing is uploaded.</p>
+      </div>
+      <div class="card">
+        <h3>2. Processed one by one</h3>
+        <p>Images are processed serially on your device — the most reliable path on phones, with per-image progress. One failed image never blocks the rest.</p>
+      </div>
+      <div class="card">
+        <h3>3. Download one ZIP</h3>
+        <p>Every cutout is a full-size transparent PNG named after its original file, packaged into bgoff-batch-{date}.zip.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">Batch FAQ</h2>
+    <h3>How many images can I process at once?</h3>
+    <p>Up to 20 images per batch, each up to 30 MB. Need more? Run a second batch right after — the AI model is already loaded and cached.</p>
+    <h3>Are my batch photos uploaded anywhere?</h3>
+    <p>No. Each image is processed in memory on your device, one at a time. Batch processing is the same private, local pipeline as the single-image tool — we couldn't see your photos if we wanted to.</p>
+    <h3>What happens if one image fails?</h3>
+    <p>That image is skipped and marked with the reason — the rest of the batch continues. You can retry a failed image individually, then download the ZIP with everything that succeeded.</p>
+  </section>
+</main>
+
+<footer class="site-footer" role="contentinfo">
+  <p>© 2026 BGOff · <a href="/remove-bg-alternative.html">Best remove.bg alternatives</a> · <a href="/unscreen-alternative.html">Unscreen alternatives</a> · <a href="/privacy.html">Privacy</a> · Your photos stay on your device.</p>
+</footer>
+</body>
+</html>

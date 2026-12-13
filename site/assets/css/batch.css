@@ -1,0 +1,118 @@
+/* BGOff — batch.css: 串行队列列表 + sticky 操作条（SYSTEM-DESIGN §2.6 / UI §2.5–2.7 复用）
+   复用 base.css tokens 与 tool.css 的 .progressbar/.progressbar-fill/.dropzone；本文件只定义队列专属组件。 */
+
+/* ---------- sticky 操作条（§2.8 batch：sticky 操作条） ---------- */
+.batch-bar {
+  position: sticky;
+  top: 64px;                 /* header 高度，sticky 在其下方 */
+  z-index: 40;
+  margin-top: var(--s4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  flex-wrap: wrap;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-lg);
+  padding: var(--s3) var(--s4);
+  box-shadow: var(--shadow-float);
+}
+.batch-bar[hidden] { display: none; }
+.batch-counts {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg-default);
+  min-height: 21px;
+}
+.batch-actions {
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+}
+.batch-actions .btn-primary { font-size: 14px; padding: 10px 20px; min-height: 40px; }
+.batch-actions .btn-primary:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+.batch-actions .btn-primary:disabled:hover { background: var(--accent); }
+.batch-actions .btn-ghost { padding: 10px 14px; min-height: 40px; }
+
+/* ---------- 队列列表 ---------- */
+.queue-list {
+  list-style: none;
+  margin-top: var(--s4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.queue-list[hidden] { display: none; }
+
+.queue-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 2fr) auto;
+  align-items: center;
+  gap: var(--s4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-lg);
+  padding: var(--s3) var(--s4);
+  transition: border-color 150ms ease-out;
+}
+
+/* 状态着色（仅语义色，不做装饰，§1.1） */
+.queue-item[data-state="processing"] { border-color: var(--info); }
+.queue-item[data-state="done"] { border-color: var(--accent); }
+.queue-item[data-state="failed"] { border-color: var(--danger); }
+
+.qi-main { min-width: 0; }
+.qi-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg-default);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qi-meta {
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.qi-progress { min-width: 0; }
+.qi-status {
+  font-size: 13px;
+  color: var(--fg-muted);
+  min-height: 20px;
+}
+.queue-item[data-state="done"] .qi-status { color: var(--accent); }
+.queue-item[data-state="failed"] .qi-status { color: var(--danger); font-weight: 600; }
+
+.qi-actions {
+  display: flex;
+  gap: var(--s1);
+  align-items: center;
+}
+.qi-actions .btn { padding: 8px 12px; min-height: 36px; font-size: 13px; }
+.qi-actions .qi-retry { color: var(--info); }
+.qi-actions .qi-remove[hidden] { display: none; }
+
+/* ---------- 注意行（超限提示 / 内存护栏 / 完成提示） ---------- */
+.batch-note {
+  margin-top: var(--s3);
+  min-height: 21px;
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+
+/* ---------- 响应式（§6.1: <768px） ---------- */
+@media (max-width: 767px) {
+  .batch-bar { top: 56px; }
+  .queue-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .qi-progress {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
