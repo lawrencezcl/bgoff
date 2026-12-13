@@ -15,7 +15,7 @@
  */
 
 /* 部署新版本时必须递增：v1.0.0 → v1.0.1 …（缓存组换名，自动淘汰旧版） */
-const SHELL_VERSION = 'v1.0.0-m0';
+const SHELL_VERSION = 'v1.0.1-m0';
 const SHELL_CACHE = `bgoff-shell-${SHELL_VERSION}`;
 /** 模型缓存组：权重内容在 CDN 侧 immutable，跨 shell 版本复用；模型目录变化才 bump v{N} */
 const MODELS_CACHE = 'bgoff-models-v2';
@@ -38,6 +38,7 @@ const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/remove-bg-alternative.html',
+  '/unscreen-alternative.html',
   '/privacy.html',
   '/404.html',
   '/assets/css/base.css',
