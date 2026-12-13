@@ -5,7 +5,7 @@
  *  - app shell（同源静态文件）：cache-first + 未命中回源回填；缓存组名带版本，
  *    部署新版 → 本文件字节变化 → 新 SW install 预缓存新 shell → skipWaiting →
  *    activate 删除旧版本组（R9 更新事故对冲）。
- *  - @imgly CDN 模型资源（jsDelivr 库/ort + staticimgly 权重）：独立版本化缓存组
+ *  - M1 起模型资源全部同域自托管（/assets/model/ + /assets/lib/），无第三方域
  *    `bgoff-models-v{N}`，cache-first + 运行时回填 → 二访断网可用（P0-1 AC3）。
  *  - /sw.js 与 /manifest.webmanifest 永不缓存（保更新通道，§3.4 路由表）。
  *  - 消息 PRECACHE_MODELS：首次推理成功后由页面触发，预热模型入口 URL（L3 显式预热；
@@ -15,22 +15,18 @@
  */
 
 /* 部署新版本时必须递增：v1.0.0 → v1.0.1 …（缓存组换名，自动淘汰旧版） */
-const SHELL_VERSION = 'v1.0.1-m0';
+const SHELL_VERSION = 'v1.1.0-m1';
 const SHELL_CACHE = `bgoff-shell-${SHELL_VERSION}`;
-/** 模型缓存组：权重内容在 CDN 侧 immutable，跨 shell 版本复用；模型目录变化才 bump v{N} */
-const MODELS_CACHE = 'bgoff-models-v2';
+/** 模型缓存组：同域 vendor 化后，权重文件为 immutable 静态资产；目录内容变化才 bump v{N} */
+const MODELS_CACHE = 'bgoff-models-v3';
 
-/** M0 允许的两个第三方域（与 _headers CSP connect-src 一致） */
-const MODEL_ORIGINS = new Set([
-  'https://cdn.jsdelivr.net',
-  'https://staticimgly.com',
-]);
+/** M1：模型资源已全部同域自托管（/assets/model/），不再有任何第三方模型域 */
+const MODEL_ORIGINS = new Set();
 
-/** 模型预热清单（与 assets/js/core/engine.js 的 ENGINE_WARMUP_URLS 保持一致；精确锁版本） */
+/** 模型预热清单（同域；与 assets/js/core/engine.js 的 ENGINE_WARMUP_URLS 保持一致） */
 const MODEL_WARMUP_URLS = [
-  'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/dist/index.mjs',
-  'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/ort.min.mjs',
-  'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/ort.webgpu.min.mjs',
+  '/assets/lib/imgly-background-removal.mjs',
+  '/assets/model/resources.json',
 ];
 
 /** app shell 预缓存清单（部署物全集；新增页面/模块时同步维护） */
@@ -51,7 +47,6 @@ const SHELL_ASSETS = [
   '/assets/js/ui/result.js',
   '/assets/js/bg/compositor.js',
   '/assets/js/pages/index.js',
-  '/assets/js/vendor/es-module-shims.min.js',
   '/favicon.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',

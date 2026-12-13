@@ -28,23 +28,23 @@
 
 /** @typedef {{ isSupported(): boolean, load(onProgress?: EngineProgress): Promise<void>, remove(input: ImageBitmap, onProgress?: EngineProgress): Promise<RemoveResult>, dispose(): void }} BackgroundRemovalEngine */
 
-/** 精确锁定版本（R2 版本漂移风险对冲；CI 静查无未锁版本 URL） */
-const IMGLY_VERSION = '1.7.0';
-const ORT_VERSION = '1.21.0';
+/** M1：全量同域自托管（模型 vendor 化）——消灭 jsdelivr/staticimgly 第三方依赖，
+ *  解决国内网络下第三方 CDN 被墙导致的「无法下载模型」。分块文件 ≤4MB/个，
+ *  远低于 Cloudflare Pages 单文件 25MiB 上限。 */
 
-/** @imgly 库 JS（jsDelivr，动态 import 不进首屏） */
-const IMGLY_MODULE_URL =
-  `https://cdn.jsdelivr.net/npm/@imgly/background-removal@${IMGLY_VERSION}/dist/index.mjs`;
+/** @imgly 库 JS（同域 vendor，静态文件） */
+const IMGLY_MODULE_URL = '/assets/lib/imgly-background-removal.mjs';
 
-/** @imgly 数据 CDN（v1.7 默认 publicPath；M1 收敛为 '/assets/model/v1/' 同域） */
-const DEFAULT_PUBLIC_PATH =
-  `https://staticimgly.com/@imgly/background-removal-data/${IMGLY_VERSION}/dist/`;
+/** 模型资源根（同域；resources.json + 4MB 分块哈希文件，平铺） */
+const DEFAULT_PUBLIC_PATH = '/assets/model/';
 
-/** SW 预热清单（sw.js 的 MODEL_WARMUP_URLS 与此保持一致） */
+/** 默认模型：quint8 量化版（44MB，下载体积比 fp16 减半，抠图质量损失极小） */
+const DEFAULT_MODEL = 'isnet_quint8';
+
+/** SW 预热清单（同域相对路径，sw.js MODEL_WARMUP_URLS 保持一致） */
 export const ENGINE_WARMUP_URLS = [
   IMGLY_MODULE_URL,
-  `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/ort.min.mjs`,
-  `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/ort.webgpu.min.mjs`,
+  '/assets/model/resources.json',
 ];
 
 /** WASM / createImageBitmap / canvas 2D 特征检测（P0-1 AC4：不支持 → 显式 unsupported 态） */
@@ -146,6 +146,7 @@ export function createEngine(cfg = {}) {
         try {
           lib = await /** @type {any} */ (import(/* @vite-ignore */ IMGLY_MODULE_URL));
           await lib.preload({
+            model: DEFAULT_MODEL,
             publicPath,
             device: cfg.device ?? 'cpu',
             progress: /** @param {string} k @param {number} c @param {number} t */
@@ -172,6 +173,7 @@ export function createEngine(cfg = {}) {
       // 转 PNG Blob 是其官方支持的输入路径（实测通过）。
       const blob = await bitmapToPngBlob(input);
       const out = await lib.removeBackground(blob, {
+        model: DEFAULT_MODEL,
         publicPath,
         device: cfg.device ?? 'cpu',
         output: { format: 'image/png', quality: 1 },

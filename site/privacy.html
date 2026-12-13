@@ -116,10 +116,10 @@
   <h2>4. What is downloaded to your browser (not uploaded)</h2>
   <p>On first use, the tool fetches from public CDN infrastructure:</p>
   <ul>
-    <li>The application code and the AI model (~40&nbsp;MB) are downloaded from third-party content delivery networks (<code>cdn.jsdelivr.net</code> and img.ly's data CDN <code>staticimgly.com</code>). These are <strong>downloads of code and model weights only</strong> — no image or device data is sent with these requests beyond what any standard HTTPS request contains.</li>
+    <li>The AI model (~44&nbsp;MB) is downloaded once from this same site (bgoff.win) on first use and cached locally. These are <strong>downloads of code and model weights only</strong> — no image or device data is sent with these requests beyond what any standard HTTPS request contains.</li>
     <li>The model is kept in your browser's Cache Storage so subsequent visits don't re-download it — this also makes the tool work offline. This cache lives on your device and can be cleared at any time via your browser settings.</li>
   </ul>
-  <p>These third parties serve static files; they receive standard connection metadata (such as your IP address, visible to any website you visit) but have no access to your images. <strong>On our roadmap:</strong> the model will be served from bgoff.win itself, eliminating third-party requests entirely.</p>
+  <p>These third parties serve static files; they receive standard connection metadata (such as your IP address, visible to any website you visit) but have no access to your images. <strong>Update:</strong> as of this version the model is served from bgoff.win itself — no third-party requests are involved.</p>
 
   <h2>5. Server logs and hosting</h2>
   <p>The site is delivered as static files. We do not operate image-processing servers, databases of user content, or analytics pipelines. If our static host generates transient access logs (as all web servers do for security and abuse prevention), those logs contain no information about the images you process, because the images are never transmitted.</p>

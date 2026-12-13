@@ -85,21 +85,6 @@
 }
 </script>
 
-<!-- Import map: resolves the bare-specifier imports (onnxruntime-web) inside the
-     @imgly/background-removal bundle so the tool works standalone from the jsDelivr CDN.
-     Versions are exactly pinned (no ^ / latest). Inline importmap content is
-     hash-allowlisted in _headers (CSP script-src 'sha256-…'); any edit here
-     requires updating that hash. -->
-<script type="importmap">
-{
-  "imports": {
-    "onnxruntime-web": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/ort.min.mjs",
-    "onnxruntime-web/webgpu": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/ort.webgpu.min.mjs"
-  }
-}
-</script>
-<!-- Safari 15/16.3 import map polyfill（仅 M0；M1 自托管 bundle 后移除） -->
-<script async src="/assets/js/vendor/es-module-shims.min.js"></script>
 <script type="module" src="/assets/js/pages/index.js"></script>
 </head>
 <body>
