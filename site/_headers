@@ -1,13 +1,13 @@
 # BGOff — Cloudflare Pages headers（SYSTEM-DESIGN §6.2）
 # 安全头 + 缓存策略。CSP 说明：
 #  - script-src 放行 jsDelivr（@imgly 库 + onnxruntime-web，M0 仅此一个第三方脚本域）
-#    + 'wasm-unsafe-eval'（onnxruntime 编译 WASM）+ import map 内容的 sha256 白名单
+#    +  https://www.googletagmanager.com'wasm-unsafe-eval'（onnxruntime 编译 WASM）+ import map 内容的 sha256 白名单
 #    （内联 <script type="importmap"> 无 unsafe-inline）。修改 index.html 的 importmap
 #    内容后必须同步更新此 hash！
 #  - style-src 'self'：全站无内联样式/无 <style> 块（本次重构已清除），故不含 unsafe-inline。
 #  - connect-src 白名单 = 同源 + jsDelivr + staticimgly（@imgly 模型数据 CDN）——
 #    从协议层禁止任何图片数据出站（P0-1 AC3 双保险）。
-#  - M1 模型自托管后收窄为 default-src 'self'（无任何第三方域）。
+#  - M1 模型自托管后收窄为 default-src  https://www.google-analytics.com https://region1.google-analytics.com'self'（无任何第三方域）。
 
 /*
   X-Content-Type-Options: nosniff
